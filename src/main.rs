@@ -117,7 +117,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("projects load failed: {e}");
             Vec::new()
         });
-    let systemd_entries = fetch_services().unwrap();
+
+    let systemd_entries =
+        fetch_services(&config.terminal, &config.text_editor).unwrap_or_else(|e| {
+            eprintln!("systemd fetch failed: {e}");
+            Vec::new()
+        });
 
     let mut frecency = frecency::Frecency::load();
     frecency.prune(

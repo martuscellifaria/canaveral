@@ -27,18 +27,19 @@ trait SystemdManager {
     >;
 }
 
-pub fn fetch_services() -> Result<Vec<Entry>> {
+pub fn fetch_services(terminal: &str, editor: &str) -> Result<Vec<Entry>> {
     let mut services: Vec<Entry> = vec![];
     block_on(async {
         let conn = Connection::system().await?;
         let manager = SystemdManagerProxy::new(&conn).await?;
         let units = manager.list_units_by_patterns(&[], &["*.service"]).await?;
         for (name, description, _load, active, sub, ..) in units {
+            let service_name = name.clone();
             match active.as_str() {
                 "active" => {
                     services.push(Entry {
                         name: name,
-                        exec: "name".to_string(),
+                        exec: format!("{} -e {} {}", terminal, editor, service_name),
                         comment: "active".to_string(),
                         icon: "utilities-terminal".to_string(),
                     });
@@ -47,7 +48,7 @@ pub fn fetch_services() -> Result<Vec<Entry>> {
                 "inactive" | "deactivating" => {
                     services.push(Entry {
                         name: name,
-                        exec: "name".to_string(),
+                        exec: format!("{} -e {} {}", terminal, editor, service_name),
                         comment: "inactive".to_string(),
                         icon: "utilities-terminal".to_string(),
                     });
@@ -56,7 +57,7 @@ pub fn fetch_services() -> Result<Vec<Entry>> {
                 "failed" => {
                     services.push(Entry {
                         name: name,
-                        exec: "name".to_string(),
+                        exec: format!("{} -e {} {}", terminal, editor, service_name),
                         comment: "failed".to_string(),
                         icon: "utilities-terminal".to_string(),
                     });
@@ -65,7 +66,7 @@ pub fn fetch_services() -> Result<Vec<Entry>> {
                 _ => {
                     services.push(Entry {
                         name: name,
-                        exec: "".to_string(),
+                        exec: format!("{} -e {} {}", terminal, editor, service_name),
                         comment: "active".to_string(),
                         icon: "utilities-terminal".to_string(),
                     });

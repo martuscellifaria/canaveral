@@ -62,7 +62,7 @@ pub struct App {
     pub(crate) held_utf8: Option<String>,
     pub(crate) mode: String,
     pub active_mode: Mode,
-    pub mode_entries: [Vec<Entry>; 4],
+    pub mode_entries: [Vec<Entry>; 5],
     pub(crate) frecency: Frecency,
     pub(crate) first_frame_drawn: bool,
     pub(crate) pending_icons: bool,
@@ -227,15 +227,19 @@ impl App {
                 return;
             }
             Keysym::Return | Keysym::KP_Enter => {
-                if let Some(&idx) = self.filtered.get(self.selected) {
-                    let exec = self.entries[idx].exec.clone();
-                    self.finish_with_exec(exec);
-                } else if self.active_mode == Mode::Scripts {
-                    if let Some(exec) = save_and_build_script(&self.query, &self.config.terminal) {
+                if self.active_mode != Mode::Systemd {
+                    if let Some(&idx) = self.filtered.get(self.selected) {
+                        let exec = self.entries[idx].exec.clone();
                         self.finish_with_exec(exec);
+                    } else if self.active_mode == Mode::Scripts {
+                        if let Some(exec) =
+                            save_and_build_script(&self.query, &self.config.terminal)
+                        {
+                            self.finish_with_exec(exec);
+                        }
+                    } else {
+                        self.exit = true;
                     }
-                } else {
-                    self.exit = true;
                 }
                 return;
             }

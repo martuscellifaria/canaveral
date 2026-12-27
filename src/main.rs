@@ -33,7 +33,7 @@ mod ui;
 
 use app::App;
 use config::{Config, Theme};
-use entries::{load_dotfiles, load_entries, load_projects, load_scripts};
+use entries::{fetch_services, load_dotfiles, load_entries, load_projects, load_scripts};
 use launcher::launch;
 use mode::Mode;
 
@@ -54,6 +54,9 @@ struct Args {
 
     #[arg(long)]
     projects: bool,
+
+    #[arg(long)]
+    systemd: bool,
 }
 
 fn socket_path() -> PathBuf {
@@ -114,6 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("projects load failed: {e}");
             Vec::new()
         });
+    let systemd_entries = fetch_services().unwrap();
 
     let mut frecency = frecency::Frecency::load();
     frecency.prune(
@@ -132,30 +136,70 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Mode::Projects.label(),
         project_entries.iter().map(|e| e.exec.as_str()),
     );
+    frecency.prune(
+        Mode::Systemd.label(),
+        systemd_entries.iter().map(|e| e.exec.as_str()),
+    );
 
     let (active_mode, entries, mode_entries) = if args.projects {
         (
             Mode::Projects,
             project_entries,
-            [normal_entries, dotfile_entries, script_entries, Vec::new()],
+            [
+                normal_entries,
+                dotfile_entries,
+                script_entries,
+                Vec::new(), // Projects (active, swapped in)
+                systemd_entries,
+            ],
         )
     } else if args.scripts {
         (
             Mode::Scripts,
             script_entries,
-            [normal_entries, dotfile_entries, Vec::new(), project_entries],
+            [
+                normal_entries,
+                dotfile_entries,
+                Vec::new(), // Scripts (active)
+                project_entries,
+                systemd_entries,
+            ],
         )
     } else if args.dotfiles {
         (
             Mode::Dotfiles,
             dotfile_entries,
-            [normal_entries, Vec::new(), script_entries, project_entries],
+            [
+                normal_entries,
+                Vec::new(), // Dotfiles (active)
+                script_entries,
+                project_entries,
+                systemd_entries,
+            ],
+        )
+    } else if args.systemd {
+        (
+            Mode::Systemd,
+            systemd_entries,
+            [
+                normal_entries,
+                dotfile_entries,
+                script_entries,
+                project_entries,
+                Vec::new(), // Systemd (active)
+            ],
         )
     } else {
         (
             Mode::Normal,
             normal_entries,
-            [Vec::new(), dotfile_entries, script_entries, project_entries],
+            [
+                Vec::new(), // Normal (active)
+                dotfile_entries,
+                script_entries,
+                project_entries,
+                systemd_entries,
+            ],
         )
     };
 

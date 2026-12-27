@@ -3,12 +3,14 @@ mod dotfiles;
 mod fuzzy;
 mod projects;
 mod scripts;
+mod systemd;
 
 pub use desktop::load_entries;
 pub use dotfiles::load_dotfiles;
 pub use fuzzy::fuzzy_score_multi;
 pub use projects::load_projects;
 pub use scripts::{load_scripts, save_and_build_script};
+pub use systemd::fetch_services;
 
 #[derive(Clone)]
 pub struct Entry {

@@ -17,3 +17,6 @@ resvg = "0.44"
 usvg = "0.44"
 ab_glyph = "0.2"
 clap = { version = "4", features = ["derive"] }
+futures-util = "0.3.34"
+zbus = "6.8.0"
+zbus_macros = "6.8.0"

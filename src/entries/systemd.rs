@@ -27,53 +27,48 @@ trait SystemdManager {
     >;
 }
 
+#[proxy(
+    interface = "org.freedesktop.systemd1.Unit",
+    default_service = "org.freedesktop.systemd1"
+)]
+trait SystemdUnit {
+    #[zbus(property)]
+    fn fragment_path(&self) -> Result<String>;
+
+    #[zbus(property)]
+    fn active_state(&self) -> Result<String>;
+}
+
 pub fn fetch_services(terminal: &str, editor: &str) -> Result<Vec<Entry>> {
-    let mut services: Vec<Entry> = vec![];
     block_on(async {
         let conn = Connection::system().await?;
         let manager = SystemdManagerProxy::new(&conn).await?;
         let units = manager.list_units_by_patterns(&[], &["*.service"]).await?;
-        for (name, description, _load, active, sub, ..) in units {
-            let service_name = name.clone();
-            match active.as_str() {
-                "active" => {
-                    services.push(Entry {
-                        name: name,
-                        exec: format!("{} -e {} {}", terminal, editor, service_name),
-                        comment: "active".to_string(),
-                        icon: "utilities-terminal".to_string(),
-                    });
-                    // println!("{name:<40} \u{1F534}")
-                }
-                "inactive" | "deactivating" => {
-                    services.push(Entry {
-                        name: name,
-                        exec: format!("{} -e {} {}", terminal, editor, service_name),
-                        comment: "inactive".to_string(),
-                        icon: "utilities-terminal".to_string(),
-                    });
-                    // println!("{name:<40} \u{1F7E2}")
-                }
-                "failed" => {
-                    services.push(Entry {
-                        name: name,
-                        exec: format!("{} -e {} {}", terminal, editor, service_name),
-                        comment: "failed".to_string(),
-                        icon: "utilities-terminal".to_string(),
-                    });
-                    // println!("{name:<40} \u{1F7E1}")
-                }
-                _ => {
-                    services.push(Entry {
-                        name: name,
-                        exec: format!("{} -e {} {}", terminal, editor, service_name),
-                        comment: "active".to_string(),
-                        icon: "utilities-terminal".to_string(),
-                    });
-                    // println!("{name:<40} \u{26AA}")
-                }
+
+        let mut services = Vec::with_capacity(units.len());
+
+        for (name, _description, _load, active, _sub, _following, unit_path, ..) in units {
+            let unit = SystemdUnitProxy::builder(&conn)
+                .path(unit_path.as_str())
+                .build()
+                .await?;
+
+            let fragment_path = unit.fragment_path().await.unwrap_or_default();
+            let exec = if fragment_path.is_empty() {
+                format!("{terminal} -e systemctl status {name}")
+            } else {
+                format!("{terminal} -e {editor} {fragment_path}")
             };
+
+            services.push(Entry {
+                name,
+                exec,
+                comment: active,
+                icon: "utilities-terminal".to_string(),
+            });
         }
+
+        services.sort_by(|a, b| a.name.cmp(&b.name));
         Ok(services)
     })
 }

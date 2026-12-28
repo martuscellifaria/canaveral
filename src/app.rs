@@ -227,19 +227,15 @@ impl App {
                 return;
             }
             Keysym::Return | Keysym::KP_Enter => {
-                if self.active_mode != Mode::Systemd {
-                    if let Some(&idx) = self.filtered.get(self.selected) {
-                        let exec = self.entries[idx].exec.clone();
+                if let Some(&idx) = self.filtered.get(self.selected) {
+                    let exec = self.entries[idx].exec.clone();
+                    self.finish_with_exec(exec);
+                } else if self.active_mode == Mode::Scripts {
+                    if let Some(exec) = save_and_build_script(&self.query, &self.config.terminal) {
                         self.finish_with_exec(exec);
-                    } else if self.active_mode == Mode::Scripts {
-                        if let Some(exec) =
-                            save_and_build_script(&self.query, &self.config.terminal)
-                        {
-                            self.finish_with_exec(exec);
-                        }
-                    } else {
-                        self.exit = true;
                     }
+                } else {
+                    self.exit = true;
                 }
                 return;
             }
@@ -320,7 +316,25 @@ impl App {
         surface.damage_buffer(0, 0, width, height);
         surface.commit();
     }
+
+    fn systemd_selected_unit(&self) -> Option<String> {
+        if self.active_mode != Mode::Systemd {
+            return None;
+        }
+        let &idx = self.filtered.get(self.selected)?;
+        Some(self.entries[idx].name.clone())
+    }
+
+    fn systemd_action(&mut self, verb: &str) {
+        let Some(unit) = self.systemd_selected_unit() else {
+            return;
+        };
+        let term = self.config.terminal.clone();
+        self.launch_exec = Some(format!("{term} -e systemctl {verb} {}", unit));
+        self.exit = true;
+    }
 }
+
 impl CompositorHandler for App {
     fn scale_factor_changed(
         &mut self,
@@ -465,6 +479,26 @@ impl KeyboardHandler for App {
                 self.clear_held_key();
                 self.set_mode(mode);
                 return;
+            }
+        }
+        if self.ctrl_held && self.active_mode == Mode::Systemd {
+            match ev.keysym {
+                Keysym::s | Keysym::S => {
+                    self.clear_held_key();
+                    self.systemd_action("start");
+                    return;
+                }
+                Keysym::x | Keysym::X => {
+                    self.clear_held_key();
+                    self.systemd_action("stop");
+                    return;
+                }
+                Keysym::r | Keysym::R => {
+                    self.clear_held_key();
+                    self.systemd_action("restart");
+                    return;
+                }
+                _ => {}
             }
         }
         if self.ctrl_held {

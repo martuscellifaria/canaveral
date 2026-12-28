@@ -270,6 +270,7 @@ impl App {
             }
         }
     }
+
     fn layout(&self) -> (i32, i32, i32, usize) {
         let width = self.config.style.screen_width;
         let height = self.config.style.screen_height;
@@ -329,8 +330,8 @@ impl App {
         let Some(unit) = self.systemd_selected_unit() else {
             return;
         };
-        let term = self.config.terminal.clone();
-        self.launch_exec = Some(format!("{term} -e systemctl {verb} {}", unit));
+        let terminal = self.config.terminal.clone();
+        self.launch_exec = Some(format!("{terminal} -e systemctl {verb} {}", unit));
         self.exit = true;
     }
 }
@@ -478,8 +479,8 @@ impl KeyboardHandler for App {
             if let Some(mode) = Mode::from_alt_key(ev.keysym) {
                 self.clear_held_key();
                 self.set_mode(mode);
-                return;
             }
+            return;
         }
         if self.ctrl_held && self.active_mode == Mode::Systemd {
             match ev.keysym {
@@ -505,8 +506,8 @@ impl KeyboardHandler for App {
             if let Some(forward) = Mode::from_ctrl_key(ev.keysym) {
                 self.clear_held_key();
                 self.cycle_theme(forward);
-                return;
             }
+            return;
         }
         self.held = match ev.keysym {
             Keysym::Escape | Keysym::Return | Keysym::KP_Enter => None,

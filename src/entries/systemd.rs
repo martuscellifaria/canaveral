@@ -1,4 +1,5 @@
 use super::Entry;
+use futures_util::future::join_all;
 use zbus::{Connection, OwnedObjectPath, Result, block_on, proxy};
 
 #[proxy(
@@ -45,30 +46,54 @@ pub fn fetch_services(terminal: &str, editor: &str) -> Result<Vec<Entry>> {
         let manager = SystemdManagerProxy::new(&conn).await?;
         let units = manager.list_units_by_patterns(&[], &["*.service"]).await?;
 
-        let mut services = Vec::with_capacity(units.len());
+        let futures = units.into_iter().map(
+            |(name, _desc, _load, active, _sub, _follow, unit_path, ..)| {
+                let conn = conn.clone();
+                let terminal = terminal.to_string();
+                let editor = editor.to_string();
+                async move {
+                    let fragment_path = match guess_fragment_path(&name) {
+                        Some(p) => p,
+                        None => {
+                            let unit = SystemdUnitProxy::builder(&conn)
+                                .path(unit_path.as_str())
+                                .build()
+                                .await?;
+                            unit.fragment_path().await.unwrap_or_default()
+                        }
+                    };
+                    let exec = if fragment_path.is_empty() {
+                        format!("{terminal} -e systemctl status {name}")
+                    } else {
+                        format!("{terminal} -e {editor} {fragment_path}")
+                    };
+                    Ok::<_, zbus::Error>(Entry {
+                        name,
+                        exec,
+                        comment: active,
+                        icon: "utilities-terminal".to_string(),
+                    })
+                }
+            },
+        );
 
-        for (name, _description, _load, active, _sub, _following, unit_path, ..) in units {
-            let unit = SystemdUnitProxy::builder(&conn)
-                .path(unit_path.as_str())
-                .build()
-                .await?;
-
-            let fragment_path = unit.fragment_path().await.unwrap_or_default();
-            let exec = if fragment_path.is_empty() {
-                format!("{terminal} -e systemctl status {name}")
-            } else {
-                format!("{terminal} -e {editor} {fragment_path}")
-            };
-
-            services.push(Entry {
-                name,
-                exec,
-                comment: active,
-                icon: "utilities-terminal".to_string(),
-            });
-        }
-
+        let mut services: Vec<Entry> =
+            join_all(futures).await.into_iter().collect::<Result<_>>()?;
         services.sort_by(|a, b| a.name.cmp(&b.name));
         Ok(services)
     })
+}
+
+fn guess_fragment_path(name: &str) -> Option<String> {
+    for dir in [
+        "/etc/systemd/system",
+        "/run/systemd/system",
+        "/usr/lib/systemd/system",
+    ] {
+        let p = format!("{dir}/{name}");
+        if std::path::Path::new(&p).exists() {
+            return Some(p);
+        }
+    }
+    None
 }

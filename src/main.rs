@@ -63,7 +63,7 @@ fn socket_path() -> PathBuf {
     let dir = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    dir.join("ahoiprank.sock")
+    dir.join("canaveral.sock")
 }
 
 fn toggle_or_listen() -> Option<UnixListener> {

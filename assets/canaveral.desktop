@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Ahoiprank
+Name=canaveral
 Comment=A fast daemon free developer-centered launcher for Wayland
-Exec=ahoiprank
-Icon=ahoiprank
+Exec=canaveral
+Icon=canaveral
 Terminal=false
 Categories=Utility;

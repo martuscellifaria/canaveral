@@ -27,7 +27,7 @@ impl Default for Frecency {
 
 fn frecency_path() -> Option<PathBuf> {
     let base = BaseDirectories::new().ok()?;
-    Some(base.get_cache_home().join("ahoiprank/frecency.json"))
+    Some(base.get_cache_home().join("canaveral/frecency.json"))
 }
 
 fn now_secs() -> i64 {

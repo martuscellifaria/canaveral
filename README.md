@@ -1,10 +1,10 @@
-# AhoiPrank <img src="assets/ahoiprank.png" width="30" height="30" alt="icon">
+# Canaveral
 
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=orange)](https://www.rust-lang.org/)
 [![Wayland](https://img.shields.io/badge/Wayland-123456?style=for-the-badge&logo=wayland&logoColor=black)](https://wayland.freedesktop.org/)
 
-A developer-centered Wayland launcher that looks pretty out of the box.
-It is written using the [Smithay Client Toolkit](https://github.com/Smithay/client-toolkit) and my motivations were to have no background daemon, like I did in [AhoiPlank](https://github.com/martuscellifaria/ahoiplank) and to start my first project in Rust. That means: The prank is like the plank, but in Rust for the love of the game.
+A fast and daemonless developer-centered launcher for Wayland.
+It is written using the [Smithay Client Toolkit](https://github.com/Smithay/client-toolkit) and my motivations were to have no background daemon, like I did in [AhoiPlank](https://github.com/martuscellifaria/ahoiplank) and to start my first project in Rust.
 
 Its features are:
 - fuzzy search with frecency
@@ -12,10 +12,11 @@ Its features are:
 - dotfiles mode for opening your dotfiles on your favorite terminal and terminal-based text editor
 - projects mode for jumping to your projects containing a .git directory
 - scripts mode for running custom scripts on a terminal
+- systemd mode for managing running services
 - startup times around 50 ms
 - vim/tmux-style status bar, configurable
 - mode switcher with `Alt + index` or `Tab/Backtab`
-- switch themes pressing `Ctrl + p` (for previous) or `Ctrl + n` for next, customizable through theme dotfiles under `$XDG_CONFIG_HOME/ahoiprank/themes`.
+- switch themes pressing `Ctrl + p` (for previous) or `Ctrl + n` for next, customizable through theme dotfiles under `$XDG_CONFIG_HOME/canaveral/themes`.
 
 Currently tested on `sway` and `hyprland`, but should work on other Wayland compositors as well.
 Distros tested were Ubuntu 26.04 and Arch Linux, both on x86_64 and aarch64.
@@ -49,45 +50,53 @@ nix profile add .#
 
 ### Install with `nix` without cloning
 
-If you use Nix (as package manager or as NixOS with flakes enabled), the flake in this repo builds and runs `ahoiprank` with no host dependencies:
+If you use Nix (as package manager or as NixOS with flakes enabled), the flake in this repo builds and runs `canaveral` with no host dependencies:
 
 ```bash
-nix run github:martuscellifaria/ahoiprank
+nix run github:martuscellifaria/canaveral
 ```
 
 Or install it permanently:
 
 ```bash
-nix profile add github:martuscellifaria/ahoiprank
+nix profile add github:martuscellifaria/canaveral
 ```
 
 
-## Running `ahoiprank`
+## Running `canaveral`
 
-If you run `ahoiprank` at the command line, it will start on the normal mode. It is just a classic `dmenu`, like `rofi`, `wofi` and others do.
+If you run `canaveral` at the command line, it will start on the normal mode. It is just a classic `dmenu`, like `rofi`, `wofi` and others do.
 
-![ahoiprank normal mode](assets/ahoiprank-normal.png)
+![canaveral normal mode](assets/canaveral-normal.png)
 
 ### Dotfiles mode
 
-To manage your dotfiles, `ahoiprank` presents also a mode for it. It gets all listed and ready to open on your configured editor.
+To manage your dotfiles, `canaveral` presents also a mode for it. It gets all listed and ready to open on your configured editor.
 
-![ahoiprank dotfiles mode](assets/ahoiprank-dotfiles.png)
+![canaveral dotfiles mode](assets/canaveral-dotfiles.png)
 
 ### Scripts mode
 
-Scripts mode allows you to configure your own scripts and store them into `$XDG_CONFIG_HOME/ahoiprank/scripts.json`.
+Scripts mode allows you to configure your own scripts and store them into `$XDG_CONFIG_HOME/canaveral/scripts.json`.
 You can also run new scripts by just typing them into the search bar. If you add the flag --persistent before typing it, it will make the script run in a persistent terminal session.
 
-![ahoiprank scripts mode](assets/ahoiprank-scripts.png)
+![canaveral scripts mode](assets/canaveral-scripts.png)
 
 ### Projects mode
 
-Ahoiprank projects mode summarizes all your .git repos and make them available to open into the configured editor.
-![ahoiprank projects mode](assets/ahoiprank-projects.png)
+Canaveral projects mode summarizes all your .git repos and make them available to open into the configured editor.
+![canaveral projects mode](assets/canaveral-projects.png)
+
+### Systemd mode
+
+This mode allows the user to have a glimpse of which services are installed, as well as their current stati, if it failed, if is running, and so on.
+Pressing enter on them opens their `.service` file on your configured editor for modifications.
+You can alternatively press `Ctrl+S` for start, `Ctrl+X` for stop and `Ctrl+R` for restart. These are simple wrappers on `systemctl start/stop/restart ...`.
+![canaveral systemd mode](assets/canaveral-systemd.png)
+
 
 ## Customizing, other stuff and so on
-A config file for `ahoiplank` looks like (see the `dotfiles` directory for more examples):
+A config file for `canaveral` looks like (see the `dotfiles` directory for more examples):
 
 ```json
 {
@@ -124,7 +133,8 @@ A config file for `ahoiplank` looks like (see the `dotfiles` directory for more 
 ```
 
 You can change mainly everything. The status bar style can be alternated through `tmux` and `vim` style. The theme reads from the `themes` directory.
-For theme switching you can just press `Ctrl + p` for previous and `Ctrl + n` for next while running `ahoiprank`.
+For theme switching you can just press `Ctrl + p` for previous and `Ctrl + n` for next while running `canaveral`.
+A couple of the configs may not work yet, such as vertical_position, as I did not ported everything from `ahoiplank` to it, but I will do it soon.
 You can also add your themes to the directory.
 
 I think that's it for now.

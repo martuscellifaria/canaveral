@@ -20,7 +20,7 @@ struct ScriptItem {
 
 pub fn load_scripts(terminal: &str) -> Result<Vec<Entry>, Box<dyn std::error::Error>> {
     let base = BaseDirectories::new()?;
-    let path = base.get_config_home().join("ahoiprank/scripts.json");
+    let path = base.get_config_home().join("canaveral/scripts.json");
     let raw = fs::read_to_string(&path)?;
     let parsed: ScriptsFile = serde_json::from_str(&raw)?;
 
@@ -66,7 +66,7 @@ pub fn save_and_build_script(raw_query: &str, terminal: &str) -> Option<String> 
     }
 
     if let Ok(base) = BaseDirectories::new() {
-        let path = base.get_config_home().join("ahoiprank/scripts.json");
+        let path = base.get_config_home().join("canaveral/scripts.json");
         let mut parsed = fs::read_to_string(&path)
             .ok()
             .and_then(|s| serde_json::from_str::<ScriptsFile>(&s).ok())

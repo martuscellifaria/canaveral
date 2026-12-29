@@ -6,10 +6,17 @@ pub enum Mode {
     Dotfiles = 1,
     Scripts = 2,
     Projects = 3,
+    Systemd = 4,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 4] = [Mode::Normal, Mode::Dotfiles, Mode::Scripts, Mode::Projects];
+    pub const ALL: [Mode; 5] = [
+        Mode::Normal,
+        Mode::Dotfiles,
+        Mode::Scripts,
+        Mode::Projects,
+        Mode::Systemd,
+    ];
 
     pub fn index(self) -> usize {
         self as usize
@@ -21,6 +28,7 @@ impl Mode {
             Mode::Dotfiles => "2.DOTFILES",
             Mode::Scripts => "3.SCRIPTS",
             Mode::Projects => "4.PROJECTS",
+            Mode::Systemd => "5.SYSTEMD",
         }
     }
 
@@ -40,6 +48,7 @@ impl Mode {
             Keysym::_2 => Some(Mode::Dotfiles),
             Keysym::_3 => Some(Mode::Scripts),
             Keysym::_4 => Some(Mode::Projects),
+            Keysym::_5 => Some(Mode::Systemd),
             _ => None,
         }
     }

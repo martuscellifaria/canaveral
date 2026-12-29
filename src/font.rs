@@ -135,7 +135,7 @@ fn font_paths_file(family: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
     let key = family.to_lowercase().replace([' ', '/'], "_");
-    Some(base.join("ahoiprank").join(format!("font-paths-{key}.txt")))
+    Some(base.join("canaveral").join(format!("font-paths-{key}.txt")))
 }
 
 fn resolve_pair(family: &str) -> (PathBuf, Option<PathBuf>) {

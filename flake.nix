@@ -1,5 +1,5 @@
 {
-  description = "ahoiprank";
+  description = "canaveral";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -35,8 +35,6 @@
           buildInputs = runtimeLibs;
 
           postInstall = ''
-            install -Dm644 assets/ahoiprank.desktop $out/share/applications/ahoiprank.desktop
-            install -Dm644 assets/ahoiprank.png $out/share/icons/hicolor/256x256/apps/ahoiprank.png
           '';
 
           postFixup = ''

@@ -16,7 +16,7 @@
             "icon": "utilities-terminal",
             "name": "Git Watcher",
             "persistent_terminal": true,
-            "script": "zsh -c 'source ~/.zshrc && cd ~/Projekte/rust/ahoiprank/ && cargo run --release'"
+            "script": "zsh -c 'source ~/.zshrc && cd ~/Projekte/rust/canaveral/ && cargo run --release'"
         }
     ]
 }

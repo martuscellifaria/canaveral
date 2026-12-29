@@ -17,7 +17,7 @@ pub struct Config {
 impl Config {
     pub fn load() -> Result<Self, Box<dyn std::error::Error>> {
         let base = BaseDirectories::new()?;
-        let path = base.get_config_home().join("ahoiprank").join("config.json");
+        let path = base.get_config_home().join("canaveral").join("config.json");
         let contents = std::fs::read_to_string(&path).unwrap_or_else(|_| String::new());
         let cfg: Config = serde_json::from_str(&contents).unwrap_or_default();
         Ok(cfg)
@@ -25,7 +25,7 @@ impl Config {
 
     pub fn save(&self) -> Result<(), Box<dyn std::error::Error>> {
         let base = BaseDirectories::new()?;
-        let dir = base.get_config_home().join("ahoiprank");
+        let dir = base.get_config_home().join("canaveral");
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("config.json");
         let json = serde_json::to_string_pretty(self)?;

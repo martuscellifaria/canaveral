@@ -62,7 +62,7 @@ pub struct App {
     pub(crate) held_utf8: Option<String>,
     pub(crate) mode: String,
     pub active_mode: Mode,
-    pub mode_entries: [Vec<Entry>; 4],
+    pub mode_entries: [Vec<Entry>; 5],
     pub(crate) frecency: Frecency,
     pub(crate) first_frame_drawn: bool,
     pub(crate) pending_icons: bool,
@@ -270,6 +270,7 @@ impl App {
             }
         }
     }
+
     fn layout(&self) -> (i32, i32, i32, usize) {
         let width = self.config.style.screen_width;
         let height = self.config.style.screen_height;
@@ -316,7 +317,25 @@ impl App {
         surface.damage_buffer(0, 0, width, height);
         surface.commit();
     }
+
+    fn systemd_selected_unit(&self) -> Option<String> {
+        if self.active_mode != Mode::Systemd {
+            return None;
+        }
+        let &idx = self.filtered.get(self.selected)?;
+        Some(self.entries[idx].name.clone())
+    }
+
+    fn systemd_action(&mut self, verb: &str) {
+        let Some(unit) = self.systemd_selected_unit() else {
+            return;
+        };
+        let terminal = self.config.terminal.clone();
+        self.launch_exec = Some(format!("{terminal} -e systemctl {verb} {}", unit));
+        self.exit = true;
+    }
 }
+
 impl CompositorHandler for App {
     fn scale_factor_changed(
         &mut self,
@@ -460,15 +479,35 @@ impl KeyboardHandler for App {
             if let Some(mode) = Mode::from_alt_key(ev.keysym) {
                 self.clear_held_key();
                 self.set_mode(mode);
-                return;
+            }
+            return;
+        }
+        if self.ctrl_held && self.active_mode == Mode::Systemd {
+            match ev.keysym {
+                Keysym::s | Keysym::S => {
+                    self.clear_held_key();
+                    self.systemd_action("start");
+                    return;
+                }
+                Keysym::x | Keysym::X => {
+                    self.clear_held_key();
+                    self.systemd_action("stop");
+                    return;
+                }
+                Keysym::r | Keysym::R => {
+                    self.clear_held_key();
+                    self.systemd_action("restart");
+                    return;
+                }
+                _ => {}
             }
         }
         if self.ctrl_held {
             if let Some(forward) = Mode::from_ctrl_key(ev.keysym) {
                 self.clear_held_key();
                 self.cycle_theme(forward);
-                return;
             }
+            return;
         }
         self.held = match ev.keysym {
             Keysym::Escape | Keysym::Return | Keysym::KP_Enter => None,

@@ -19,7 +19,7 @@ impl Theme {
         let base = BaseDirectories::new()?;
         let path = base
             .get_config_home()
-            .join("ahoiprank")
+            .join("canaveral")
             .join("themes")
             .join(format!("{name}.json"));
 
@@ -33,7 +33,7 @@ impl Theme {
 
     pub fn list_available() -> Result<Vec<String>, Box<dyn std::error::Error>> {
         let base = BaseDirectories::new()?;
-        let dir = base.get_config_home().join("ahoiprank").join("themes");
+        let dir = base.get_config_home().join("canaveral").join("themes");
         let mut names = Vec::new();
         if dir.is_dir() {
             for entry in std::fs::read_dir(&dir)? {

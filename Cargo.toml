@@ -1,5 +1,5 @@
 [package]
-name = "ahoiprank"
+name = "canaveral"
 version = "0.1.0"
 edition = "2024"
 license = "MPL-2.0"
@@ -17,3 +17,6 @@ resvg = "0.44"
 usvg = "0.44"
 ab_glyph = "0.2"
 clap = { version = "4", features = ["derive"] }
+futures-util = "0.3.34"
+zbus = "6.8.0"
+zbus_macros = "6.8.0"

@@ -7,6 +7,7 @@ use calloop::{
     signals::{Signal, Signals},
 };
 use clap::Parser;
+use smithay_client_toolkit::shell::wlr_layer::Anchor;
 use smithay_client_toolkit::{
     compositor::CompositorState,
     output::OutputState,
@@ -218,6 +219,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         config.style.screen_width as u32,
         config.style.screen_height as u32,
     );
+    let mut anchor = Anchor::empty();
+
+    anchor |= match config.style.vertical_position.as_str() {
+        "top" => Anchor::TOP,
+        "bottom" => Anchor::BOTTOM,
+        "center" | _ => Anchor::empty(),
+    };
+    anchor |= match config.style.horizontal_position.as_str() {
+        "left" => Anchor::LEFT,
+        "right" => Anchor::RIGHT,
+        "center" | _ => Anchor::empty(),
+    };
+
+    layer.set_anchor(anchor);
     layer.set_keyboard_interactivity(KeyboardInteractivity::Exclusive);
     layer.set_exclusive_zone(-1);
 

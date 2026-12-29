@@ -55,6 +55,7 @@ pub struct Style {
     pub screen_width: i32,
     pub screen_height: i32,
     pub vertical_position: String,
+    pub horizontal_position: String,
 
     pub status_bar_visible: bool,
     pub status_bar_height: i32,
@@ -89,6 +90,7 @@ impl Default for Style {
             screen_width: 640,
             screen_height: 420,
             vertical_position: "center".to_string(),
+            horizontal_position: "center".to_string(),
 
             status_bar_visible: true,
             status_bar_height: 20,

@@ -5,6 +5,7 @@
     "screen_width": 640,
     "screen_height": 420,
     "vertical_position": "center",
+    "horizontal_position": "center",
     "status_bar_visible": true,
     "status_bar_height": 20,
     "status_bar_gap": 12,

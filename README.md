@@ -106,6 +106,7 @@ A config file for `canaveral` looks like (see the `dotfiles` directory for more 
     "screen_width": 640,
     "screen_height": 420,
     "vertical_position": "center",
+    "horizontal_position": "center",
     "status_bar_visible": true,
     "status_bar_height": 20,
     "status_bar_gap": 12,
@@ -134,7 +135,6 @@ A config file for `canaveral` looks like (see the `dotfiles` directory for more 
 
 You can change mainly everything. The status bar style can be alternated through `tmux` and `vim` style. The theme reads from the `themes` directory.
 For theme switching you can just press `Ctrl + p` for previous and `Ctrl + n` for next while running `canaveral`.
-A couple of the configs may not work yet, such as vertical_position, as I did not ported everything from `ahoiplank` to it, but I will do it soon.
 You can also add your themes to the directory.
 
 I think that's it for now.
